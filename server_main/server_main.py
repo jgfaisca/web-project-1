@@ -151,7 +151,7 @@ def equipamentos_temperaturas():
         cursor.execute('''
             SELECT * FROM Temperatura WHERE Equipamento_ID = ? ORDER BY DataHora DESC LIMIT ? OFFSET ? ''', 
             (equipamento_id, per_page, offset))
-            temperaturas = cursor.fetchall()      
+        temperaturas = cursor.fetchall()      
         return render_template('listar_temperaturas.html',
                            temperaturas=temperaturas,
                            page=page,
@@ -240,15 +240,16 @@ def listar_equipamentos_json():
 def listar_temperaturas():
     db = get_db()
     cursor = db.cursor()
-    # Obter pagina corrente a partir de query string, 1 por defeito
-    page = request.args.get('page', 1, type=int)
     per_page = 12
-    offset = (page - 1) * per_page
-    # Obter total para controlo de pagina
+    
     cursor.execute('SELECT COUNT(*) FROM Temperatura')
     total = cursor.fetchone()[0]
-    total_pages = (total + per_page - 1) // per_page
-    # Query da pagina corrente
+    total_pages = max(1, (total + per_page - 1) // per_page)
+    
+    page = request.args.get('page', 1, type=int)
+    page = max(1, min(page, total_pages))
+    offset = (page - 1) * per_page   
+
     cursor.execute('''
         SELECT * FROM Temperatura ORDER BY DataHora DESC LIMIT ? OFFSET ?
     ''', (per_page, offset))
@@ -277,4 +278,5 @@ def notifica_atualiza_temperaturas(page=1):
     })
 
 if __name__ == "__main__":
-    socketio.run(app, host=host, port=port, debug=True)
+    socketio.run(app, host=host, port=port, debug=True, use_reloader=False)
+    
