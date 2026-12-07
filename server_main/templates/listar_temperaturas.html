@@ -21,7 +21,6 @@
                         <th>Temp2</th>
                     </tr>
                 </thead>
-                <tbody>
                 <tbody id="temperatura-tbody">    
                     {% for temperatura in temperaturas %}
                     <tr>
@@ -51,20 +50,9 @@
 		<p><a href="{{ url_for('index') }}" class="back-link">Voltar</a></p>
     </div>
     <script>
-        var socket = io();
-        socket.on('atualiza_temperaturas', function(data) {
-            var tbody = document.getElementById('temperatura-tbody');
-            tbody.innerHTML = '';
-            data.temperaturas.forEach(function(temp) {
-                var row = '<tr>' +
-                    '<td>' + temp[0] + '</td>' +
-                    '<td>' + temp[1] + '</td>' +
-                    '<td>' + temp[2] + '</td>' +
-                    '<td>' + temp[3] + '</td>' +
-                    '<td>' + temp[4] + '</td>' +
-                    '</tr>';
-                tbody.innerHTML += row;
-            });
+        var socket = io({ transports: ['polling'] });
+        socket.on('atualiza_temperaturas', function() {
+           window.location.reload();
         });
     </script>   
 </body>
